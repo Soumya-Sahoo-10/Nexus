@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -8,13 +9,15 @@ export default function Navbar() {
         <h2 className="text-2xl font-bold">Nexus</h2>
 
         <div className="hidden md:flex gap-6 items-center">
-          <a href="#">Home</a>
-          <a href="#">Features</a>
-          <a href="#">About</a>
-
-          <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-300">
+          <Link href="/">Home</Link>
+          <Link href="/resume-analysis">Resume Analysis</Link>
+          <Link href="/dashboard">Dashboard</Link>
+          <Link
+            href="/login"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-300"
+          >
             Login
-          </button>
+          </Link>
         </div>
 
         <button
@@ -27,13 +30,15 @@ export default function Navbar() {
 
       {menuOpen && (
         <div className="md:hidden flex flex-col gap-4 p-6 border-b">
-          <a href="#">Home</a>
-          <a href="#">Features</a>
-          <a href="#">About</a>
-
-          <button className="bg-blue-600 text-white px-4 py-2 rounded-lg">
+          <Link href="/">Home</Link>
+          <Link href="/resume-analysis">Resume Analysis</Link>
+          <Link href="/dashboard">Dashboard</Link>
+          <Link
+            href="/login"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-300"
+          >
             Login
-          </button>
+          </Link>
         </div>
       )}
     </>

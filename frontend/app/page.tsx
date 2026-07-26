@@ -6,7 +6,6 @@ import FeatureSection from "../components/FeatureSection";
 export default function Home() {
   return (
     <main className="p-10">
-      <Navbar />
       <Hero />
       <hr />
       <FeatureSection />

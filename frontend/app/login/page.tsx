@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 export default function LoginPage() {
@@ -8,6 +9,7 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -27,17 +29,17 @@ export default function LoginPage() {
 
       const data = await response.json();
 
-      // Login failed
       if (!response.ok) {
         setMessage(data.error);
         return;
       }
 
-      // Login successful
       setMessage(`${data.message} Welcome, ${data.user.name}`);
+
+      router.push("/dashboard");
     } catch (error) {
-      setMessage("Something went wrong. Please try again.");
       console.error(error);
+      setMessage("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -115,12 +117,12 @@ export default function LoginPage() {
 
             <p className="mt-6 text-center text-sm text-gray-600">
               Don't have an account?{" "}
-              <a
+              <Link
                 href="/register"
                 className="font-semibold text-blue-600 hover:underline"
               >
                 Create Account
-              </a>
+              </Link>
             </p>
             {message && (
               <p className="mt-4 text-center font-medium text-green-600">

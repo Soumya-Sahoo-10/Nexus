@@ -64,8 +64,33 @@ model Resume {
   id String @id @default(cuid())
 
   userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  // File Information
   fileName String
-  fileUrl  String
+  fileUrl String
+
+  // Parsed Resume
+  extractedText String @db.Text
+
+  // AI Scores
+  resumeScore Int?
+  atsScore Int?
+
+  // Structured Resume Data
+  skills Json?
+  education Json?
+  experience Json?
+  projects Json?
+
+  // Status
+  status ResumeStatus @default(PROCESSING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+enum ResumeStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
 }

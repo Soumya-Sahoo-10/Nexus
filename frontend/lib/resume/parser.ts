@@ -2,12 +2,12 @@ export interface ParsedResume {
   name: string;
   email: string;
   phone: string;
-  skills: string;
-  education: string;
-  experience: string;
-  projects: string;
-}
 
+  skills: string[];
+  education: string[];
+  experience: string[];
+  projects: string[];
+}
 export function parseResume(text: string): ParsedResume {
   const cleanedText = text.replace(/\r/g, "").trim();
 
@@ -43,39 +43,52 @@ export function parseResume(text: string): ParsedResume {
 
     return cleanedText.substring(start + heading.length, end).trim();
   };
+  function toList(section: string): string[] {
+    return section
+      .split("\n")
+      .map((line) => line.replace(/^[-•*]\s*/, "").trim())
+      .filter(Boolean);
+  }
 
   return {
     name,
     email,
     phone,
 
-    skills: getSection("skills", [
-      "projects",
-      "education",
-      "experience",
-      "certifications",
-      "achievements",
-    ]),
+    skills: toList(
+      getSection("skills", [
+        "projects",
+        "education",
+        "experience",
+        "certifications",
+        "achievements",
+      ]),
+    ),
+    education: toList(
+      getSection("education", [
+        "skills",
+        "projects",
+        "experience",
+        "certifications",
+      ]),
+    ),
 
-    education: getSection("education", [
-      "skills",
-      "projects",
-      "experience",
-      "certifications",
-    ]),
+    experience: toList(
+      getSection("experience", [
+        "projects",
+        "skills",
+        "education",
+        "certifications",
+      ]),
+    ),
 
-    experience: getSection("experience", [
-      "projects",
-      "skills",
-      "education",
-      "certifications",
-    ]),
-
-    projects: getSection("projects", [
-      "experience",
-      "skills",
-      "education",
-      "certifications",
-    ]),
+    projects: toList(
+      getSection("projects", [
+        "experience",
+        "skills",
+        "education",
+        "certifications",
+      ]),
+    ),
   };
 }

@@ -1,16 +1,18 @@
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
+import { ParsedResume } from "./types";
 
 interface SaveResumeParams {
   userId: string;
   fileName: string;
   fileUrl: string;
   extractedText: string;
-  parsedResume: {
-    skills: unknown;
-    education: unknown;
-    experience: unknown;
-    projects: unknown;
-  };
+  parsedResume: ParsedResume;
+  resumeScore: number;
+
+  atsScore: number;
+  strengths: string[];
+  weaknesses: string[];
+  suggestions: string[];
 }
 
 export async function saveResume({
@@ -19,6 +21,11 @@ export async function saveResume({
   fileUrl,
   extractedText,
   parsedResume,
+  resumeScore,
+  atsScore,
+  strengths,
+  weaknesses,
+  suggestions,
 }: SaveResumeParams) {
   return prisma.resume.create({
     data: {
@@ -36,6 +43,15 @@ export async function saveResume({
       experience: parsedResume.experience,
 
       projects: parsedResume.projects,
+      resumeScore,
+
+      atsScore,
+
+      strengths,
+
+      weaknesses,
+
+      suggestions,
 
       status: "COMPLETED",
     },

@@ -1,10 +1,12 @@
+import prisma from "@/lib/prisma";
+import { saveResume } from "@/lib/resume/service";
 import { parseResume } from "@/lib/resume/parser";
 import { NextRequest, NextResponse } from "next/server";
 import pdf from "pdf-parse";
 import fs from "fs/promises";
 import path from "path";
 import { v4 as uuid } from "uuid";
-
+import { analyzeResume } from "@/lib/resume/analyzer";
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(request: NextRequest) {
@@ -38,11 +40,14 @@ export async function POST(request: NextRequest) {
     const uploadPath = path.join(process.cwd(), "uploads", fileName);
 
     await fs.writeFile(uploadPath, buffer);
-
     let parsedResume = null;
+    let extractedText = "";
+
     try {
       const data = await pdf(buffer);
-      parsedResume = parseResume(data.text);
+
+      extractedText = data.text;
+      parsedResume = parseResume(extractedText);
     } catch (error) {
       console.error("PDF parsing failed:", error);
 
@@ -53,12 +58,43 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    return NextResponse.json({
-      success: true,
+
+    const user = await prisma.user.findFirst();
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          error: "Please register before uploading a resume.",
+        },
+        { status: 400 },
+      );
+    }
+    const analysis = analyzeResume(parsedResume);
+    const resume = await saveResume({
+      userId: user.id,
+
       fileName,
-      filePath: `/uploads/${fileName}`,
+
+      fileUrl: `/uploads/${fileName}`,
+
+      extractedText,
 
       parsedResume,
+
+      resumeScore: analysis.resumeScore,
+
+      atsScore: analysis.atsScore,
+
+      strengths: analysis.strengths,
+
+      weaknesses: analysis.weaknesses,
+
+      suggestions: analysis.suggestions,
+    });
+
+    return NextResponse.json({
+      success: true,
+      resume,
     });
   } catch (error) {
     console.error(error);

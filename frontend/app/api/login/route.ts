@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 
 export async function POST(request: Request) {
   const { email, password } = await request.json();

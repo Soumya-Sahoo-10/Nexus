@@ -1,49 +1,82 @@
-import { Award, Briefcase, FileText, FolderGit2 } from "lucide-react";
+"use client";
 
+import { useEffect, useState } from "react";
+import { Award, Briefcase, FileText, FolderGit2 } from "lucide-react";
 import StatsCard from "./StatsCard";
 
-const stats = [
-  {
-    title: "Resume Score",
-    value: "84%",
-    subtitle: "Excellent Progress",
-    trend: "+5% from last upload",
-    icon: Award,
-  },
-  {
-    title: "Career Match",
-    value: "91%",
-    subtitle: "Backend Developer",
-    trend: "+2 new matches",
-    icon: Briefcase,
-  },
-  {
-    title: "Skills",
-    value: "18",
-    subtitle: "Detected Skills",
-    trend: "+3 recently added",
-    icon: FileText,
-  },
-  {
-    title: "Projects",
-    value: "6",
-    subtitle: "Portfolio Ready",
-    trend: "+1 new project",
-    icon: FolderGit2,
-  },
-];
+interface DashboardStats {
+  resumeScore: number;
+  atsScore: number;
+  skills: number;
+  projects: number;
+}
 
 export default function StatsGrid() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+
+  useEffect(() => {
+    async function loadStats() {
+      const response = await fetch("/api/dashboard");
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      setStats(data.stats);
+    }
+
+    loadStats();
+  }, []);
+
+  if (!stats) {
+    return (
+      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <p className="text-muted-foreground">Loading dashboard...</p>
+      </section>
+    );
+  }
+
+  const cards = [
+    {
+      title: "Resume Score",
+      value: `${stats.resumeScore}%`,
+      subtitle: "Resume Quality",
+      trend: "AI Generated",
+      icon: Award,
+    },
+    {
+      title: "Career Match",
+      value: `${stats.atsScore}%`,
+      subtitle: "ATS Compatibility",
+      trend: "Based on Resume",
+      icon: Briefcase,
+    },
+    {
+      title: "Skills",
+      value: stats.skills.toString(),
+      subtitle: "Detected Skills",
+      trend: "Parsed from Resume",
+      icon: FileText,
+    },
+    {
+      title: "Projects",
+      value: stats.projects.toString(),
+      subtitle: "Portfolio Projects",
+      trend: "Parsed from Resume",
+      icon: FolderGit2,
+    },
+  ];
+
   return (
     <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-      {stats.map((stat) => (
+      {cards.map((card) => (
         <StatsCard
-          key={stat.title}
-          title={stat.title}
-          value={stat.value}
-          subtitle={stat.subtitle}
-          trend={stat.trend}
-          icon={stat.icon}
+          key={card.title}
+          title={card.title}
+          value={card.value}
+          subtitle={card.subtitle}
+          trend={card.trend}
+          icon={card.icon}
         />
       ))}
     </section>

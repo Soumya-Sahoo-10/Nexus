@@ -76,6 +76,11 @@ model Resume {
   // AI Scores
   resumeScore Int?
   atsScore Int?
+  strengths Json?
+
+  weaknesses Json?
+
+  suggestions Json?
 
   // Structured Resume Data
   skills Json?

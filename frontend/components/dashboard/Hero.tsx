@@ -5,10 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import UploadResumeDialog from "@/components/resume/UploadResumeDialog";
-interface HeroProps {
-  onUploadSuccess: () => void;
-}
-export default function Hero({ onUploadSuccess }: HeroProps) {
+
+export default function Hero() {
   return (
     <section className="overflow-hidden rounded-3xl border bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-8 text-white shadow-lg">
       <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
@@ -33,7 +31,7 @@ export default function Hero({ onUploadSuccess }: HeroProps) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <UploadResumeDialog onUploadSuccess={onUploadSuccess} />
+          <UploadResumeDialog />
 
           <Button size="lg" variant="secondary" className="gap-2">
             Analyze Resume
